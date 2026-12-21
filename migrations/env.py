@@ -1,7 +1,7 @@
 from os import environ
 
 from alembic import context
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.pool import NullPool
 
 from eva_submission.evapro.connection import get_evapro_engine
@@ -27,6 +27,14 @@ try:
         with engine.connect() as connection:
             context.configure(connection=connection, target_metadata=metadata)
             with context.begin_transaction():
+                command = getattr(context.config.cmd_opts, 'cmd', None)
+                if command and command[0].__name__ == 'upgrade':
+                    migration_context = context.get_context()
+                    if not migration_context.get_current_heads() and inspect(connection).has_table('dbxref'):
+                        raise SystemExit(
+                            'EVAPRO tables exist but no Alembic revision is recorded. '
+                            'Verify the schema matches V1, then run `alembic stamp v1` before upgrading.'
+                        )
                 context.run_migrations()
 finally:
     if engine is not None:
