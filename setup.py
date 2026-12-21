@@ -14,6 +14,12 @@ setup(
               'eva_submission.biosample_submission', 'eva_submission.evapro', 'eva_sub_cli_processing',
               'eva_sub_cli_processing.sub_cli_to_submission_converter'],
     package_data={'eva_submission': ['nextflow/*', 'etc/*', 'VERSION']},
+    data_files=[
+        ('share/eva_submission', ['alembic.ini']),
+        ('share/eva_submission/migrations', ['migrations/env.py', 'migrations/script.py.mako']),
+        ('share/eva_submission/migrations/versions',
+         sorted(glob.glob('migrations/versions/*.py') + glob.glob('migrations/versions/*.sql'))),
+    ],
     version=version,
     license='Apache',
     description='EBI EVA - submission processing tools',

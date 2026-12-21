@@ -1,5 +1,7 @@
 include *.md
 include *.txt
+include alembic.ini
+recursive-include migrations *.py *.mako *.sql
 recursive-include bin *.py
 recursive-include eva_submission *.py
 recursive-include eva-submission-docker *
